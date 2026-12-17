@@ -1,0 +1,35 @@
+{% extends "network/base.html" %}
+{% block title %}Home · Connectly{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div><p class="eyebrow">YOUR COMMUNITY, YOUR SPACE</p><h1>Share a little.<br><span>Connect a lot.</span></h1><p class="muted">A simple place to share updates and keep up with people.</p></div>
+  <div class="welcome-art">✦</div>
+</section>
+{% if user.is_authenticated %}
+<section class="composer card">
+  <h2>What's on your mind?</h2>
+  <form method="post" action="{% url 'create_post' %}">{% csrf_token %}
+    <textarea name="content" maxlength="1000" placeholder="Share an update with your community..." required></textarea>
+    <div class="composer-bottom"><span class="muted small">Be kind. Keep it positive.</span><button class="primary" type="submit">Publish post</button></div>
+  </form>
+</section>
+{% else %}
+<div class="card invite"><h2>Join the conversation</h2><p class="muted">Create an account to publish posts, like, comment, and follow people.</p><a class="primary button-link" href="{% url 'signup' %}">Create free account</a></div>
+{% endif %}
+<section class="feed-heading"><h2>Community feed</h2><span class="muted small">{{ posts|length }} posts</span></section>
+{% for post in posts %}
+<article class="card post">
+  <div class="post-head"><div class="avatar">{{ post.author.username|first|upper }}</div><div><a class="username" href="{% url 'profile' post.author.username %}">@{{ post.author.username }}</a><div class="muted small">{{ post.created_at|date:"M j, Y · g:i A" }}</div></div>
+  {% if user == post.author %}<form class="push" method="post" action="{% url 'delete_post' post.id %}">{% csrf_token %}<button class="text-button danger" type="submit">Delete</button></form>{% endif %}</div>
+  <p class="post-content">{{ post.content|linebreaksbr }}</p>
+  <div class="post-actions">
+    {% if user.is_authenticated %}<form method="post" action="{% url 'toggle_like' post.id %}">{% csrf_token %}<button class="action" type="submit">{% if user in post.likes.all %}♥ Liked{% else %}♡ Like{% endif %} · {{ post.likes.count }}</button></form>{% else %}<span class="action">♡ {{ post.likes.count }} likes</span>{% endif %}
+    <span class="action">▱ {{ post.comments.count }} comments</span>
+  </div>
+  <div class="comments">
+    {% for comment in post.comments.all %}<p><a class="username" href="{% url 'profile' comment.author.username %}">@{{ comment.author.username }}</a> {{ comment.content }}</p>{% endfor %}
+    {% if user.is_authenticated %}<form class="comment-form" method="post" action="{% url 'add_comment' post.id %}">{% csrf_token %}<input name="content" maxlength="400" placeholder="Write a comment..." required><button type="submit">Send</button></form>{% endif %}
+  </div>
+</article>
+{% empty %}<div class="card empty"><h3>No posts yet</h3><p class="muted">Be the first to share something with the community.</p></div>{% endfor %}
+{% endblock %}

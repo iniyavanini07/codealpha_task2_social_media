@@ -1,0 +1,3 @@
+{% extends "network/base.html" %}{% block title %}Join · Connectly{% endblock %}
+{% block content %}<section class="auth card"><p class="eyebrow">GET STARTED</p><h1>Create your account</h1><p class="muted">Join the Connectly community.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary full" type="submit">Create account</button></form><p class="muted small">Already a member? <a href="{% url 'login' %}">Log in</a></p></section>{% endblock %}

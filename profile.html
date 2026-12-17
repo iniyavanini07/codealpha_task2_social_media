@@ -1,0 +1,9 @@
+{% extends "network/base.html" %}{% block title %}@{{ profile_user.username }} · Connectly{% endblock %}
+{% block content %}
+<section class="card profile-card"><div class="profile-avatar">{{ profile_user.username|first|upper }}</div><p class="eyebrow">MEMBER PROFILE</p><h1>@{{ profile_user.username }}</h1><p class="muted">{{ profile_user.profile.bio|default:"This member hasn't added a bio yet." }}</p>
+<div class="stats"><div><strong>{{ posts|length }}</strong><span>Posts</span></div><div><strong>{{ followers_count }}</strong><span>Followers</span></div><div><strong>{{ following_count }}</strong><span>Following</span></div></div>
+{% if user.is_authenticated and user != profile_user %}<form method="post" action="{% url 'toggle_follow' profile_user.username %}">{% csrf_token %}<button class="primary" type="submit">{% if is_following %}Unfollow{% else %}Follow{% endif %}</button></form>{% endif %}</section>
+<div class="feed-heading"><h2>Posts</h2></div>
+{% for post in posts %}<article class="card post"><div class="post-head"><div class="avatar">{{ profile_user.username|first|upper }}</div><div><span class="username">@{{ profile_user.username }}</span><div class="muted small">{{ post.created_at|date:"M j, Y · g:i A" }}</div></div></div><p class="post-content">{{ post.content|linebreaksbr }}</p><div class="post-actions"><span class="action">♥ {{ post.likes.count }} likes</span><span class="action">▱ {{ post.comments.count }} comments</span></div></article>
+{% empty %}<div class="card empty"><p class="muted">No posts to show.</p></div>{% endfor %}
+{% endblock %}
